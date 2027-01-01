@@ -74,7 +74,7 @@ Open **Command Prompt** (Windows) or **Terminal** (Mac/Linux):
 
 ```bash
 # 1. Navigate to your project folder
-cd C:\Users\Noblesse\lung_cancer_detection
+cd lung_cancer_detection
 
 # 2. Create a virtual environment
 python -m venv venv
