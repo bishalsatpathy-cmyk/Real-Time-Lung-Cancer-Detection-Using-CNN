@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lung Cancer Detection — CNN</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:   #1565C0;
+      --primary-l: #1976D2;
+      --accent:    #00ACC1;
+      --danger:    #F44336;
+      --success:   #43A047;
+      --bg:        #0D1117;
+      --surface:   #161B22;
+      --surface2:  #21262D;
+      --border:    #30363D;
+      --text:      #E6EDF3;
+      --muted:     #8B949E;
+      --radius:    12px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: .75rem;
+      font-size: 1.1rem; font-weight: 700; color: var(--text);
+      text-decoration: none;
+    }
+    .nav-brand .icon { color: var(--accent); font-size: 1.4rem; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: .9rem; font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 5rem 2rem 3rem;
+      background: radial-gradient(ellipse 80% 50% at 50% 0%,
+                  rgba(21,101,192,.18) 0%, transparent 70%);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(0,172,193,.12); border: 1px solid rgba(0,172,193,.3);
+      color: var(--accent); border-radius: 999px;
+      padding: .3rem 1rem; font-size: .8rem; font-weight: 600;
+      margin-bottom: 1.5rem; letter-spacing: .04em;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700; line-height: 1.15;
+      background: linear-gradient(135deg, #fff 0%, #8899bb 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      color: var(--muted); max-width: 540px;
+      margin: 0 auto 2.5rem; font-size: 1.05rem; line-height: 1.6;
+    }
+    .stats-row {
+      display: flex; justify-content: center; gap: 2.5rem;
+      flex-wrap: wrap; margin-bottom: 3rem;
+    }
+    .stat { text-align: center; }
+    .stat-val {
+      font-size: 2rem; font-weight: 700; color: var(--accent);
+      display: block;
+    }
+    .stat-lbl { font-size: .78rem; color: var(--muted); text-transform: uppercase;
+      letter-spacing: .08em; }
+
+    /* ── UPLOAD CARD ── */
+    .upload-section { max-width: 680px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1.2rem 1.6rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: .75rem;
+    }
+    .card-header h2 { font-size: 1rem; font-weight: 600; }
+    .card-header .icon { color: var(--accent); }
+    .card-body { padding: 2rem; }
+
+    /* model status badge */
+    .model-status {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-size: .8rem; padding: .25rem .75rem;
+      border-radius: 999px; margin-left: auto;
+    }
+    .model-status.ready   { background:#0d3d1f; color:#43A047; border:1px solid #43A04755;}
+    .model-status.offline { background:#3d0d0d; color:#F44336; border:1px solid #F4433655;}
+    .dot { width:7px; height:7px; border-radius:50%; background:currentColor; }
+
+    /* drop zone */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 3rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .25s, background .25s;
+      position: relative;
+    }
+    .drop-zone:hover, .drop-zone.over {
+      border-color: var(--accent);
+      background: rgba(0,172,193,.05);
+    }
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .drop-icon { font-size: 2.5rem; color: var(--muted); margin-bottom: 1rem; }
+    .drop-text  { font-size: .95rem; color: var(--text); margin-bottom: .4rem; }
+    .drop-hint  { font-size: .8rem;  color: var(--muted); }
+    #file-name  { font-size: .85rem; color: var(--accent); margin-top: .75rem; }
+
+    /* preview */
+    #preview-wrap { display:none; margin-top:1.5rem; text-align:center; }
+    #preview-img  { max-height:200px; border-radius:8px;
+      border:1px solid var(--border); }
+
+    /* submit btn */
+    .btn-primary {
+      display: block; width: 100%; margin-top: 1.5rem;
+      padding: .85rem;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; border: none; border-radius: 8px;
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+      transition: opacity .2s, transform .1s;
+    }
+    .btn-primary:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* spinner */
+    .spinner { display:none; text-align:center; margin-top:1.5rem; }
+    .spinner i { animation: spin 1s linear infinite; font-size:1.4rem; color:var(--accent); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* flash messages */
+    .flash-list { list-style:none; margin-bottom:1rem; }
+    .flash-msg {
+      padding: .8rem 1.2rem; border-radius:8px; font-size:.9rem;
+      margin-bottom:.5rem;
+    }
+    .flash-msg.danger  { background:#3d0d0d; border:1px solid #F4433655; color:#f77; }
+    .flash-msg.success { background:#0d3d1f; border:1px solid #43A04755; color:#7f7; }
+
+    /* ── HOW IT WORKS ── */
+    .how-section {
+      max-width:900px; margin:0 auto; padding:0 1.5rem 5rem;
+    }
+    .section-title {
+      text-align:center; font-size:1.5rem; font-weight:700;
+      margin-bottom:2rem;
+    }
+    .steps-grid {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+      gap:1.2rem;
+    }
+    .step-card {
+      background:var(--surface2); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.5rem; text-align:center;
+    }
+    .step-num {
+      width:36px; height:36px; border-radius:50%;
+      background:var(--primary); color:#fff;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:700; font-size:.95rem; margin:0 auto .9rem;
+    }
+    .step-card h4 { font-size:.9rem; font-weight:600; margin-bottom:.4rem; }
+    .step-card p  { font-size:.78rem; color:var(--muted); line-height:1.5; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 2rem; text-align: center;
+      color: var(--muted); font-size: .82rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="/" class="nav-brand">
+    <i class="fa-solid fa-lungs icon"></i>
+    LungDetect AI
+  </a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/about">About</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <i class="fa-solid fa-microchip"></i>
+    Powered by Convolutional Neural Networks
+  </div>
+  <h1>Real-Time Lung Cancer<br>Detection System</h1>
+  <p>Upload a CT scan image and get an instant AI-powered classification
+     — Benign or Malignant — with confidence scores.</p>
+  <div class="stats-row">
+    <div class="stat"><span class="stat-val">~98%</span><span class="stat-lbl">Accuracy</span></div>
+    <div class="stat"><span class="stat-val">&lt;1s</span><span class="stat-lbl">Inference</span></div>
+    <div class="stat"><span class="stat-val">CNN</span><span class="stat-lbl">Architecture</span></div>
+    <div class="stat"><span class="stat-val">Non‑Invasive</span><span class="stat-lbl">Diagnosis</span></div>
+  </div>
+</section>
+
+<!-- UPLOAD CARD -->
+<section class="upload-section">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flash-list">
+        {% for cat, msg in messages %}
+          <li class="flash-msg {{ cat }}">{{ msg }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <div class="card-header">
+      <i class="fa-solid fa-upload icon"></i>
+      <h2>Upload CT Scan</h2>
+      {% if model_ready %}
+        <span class="model-status ready"><span class="dot"></span>Model Ready</span>
+      {% else %}
+        <span class="model-status offline"><span class="dot"></span>Model Offline</span>
+      {% endif %}
+    </div>
+    <div class="card-body">
+      <form id="upload-form" action="/predict" method="POST"
+            enctype="multipart/form-data">
+        <div class="drop-zone" id="drop-zone">
+          <input type="file" name="file" id="file-input"
+                 accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff" required/>
+          <div class="drop-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+          <p class="drop-text">Drag & drop or click to browse</p>
+          <p class="drop-hint">Supports PNG, JPG, JPEG, BMP, TIF · Max 10 MB</p>
+          <p id="file-name"></p>
+        </div>
+
+        <div id="preview-wrap">
+          <img id="preview-img" src="" alt="Preview"/>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submit-btn"
+                {% if not model_ready %}disabled{% endif %}>
+          <i class="fa-solid fa-magnifying-glass-plus"></i>
+          Analyse CT Scan
+        </button>
+      </form>
+
+      <div class="spinner" id="spinner">
+        <i class="fa-solid fa-circle-notch"></i>
+        <p style="color:var(--muted);font-size:.85rem;margin-top:.5rem;">
+          Analysing image…</p>
+      </div>
+
+      {% if not model_ready %}
+        <p style="text-align:center;color:var(--danger);font-size:.85rem;margin-top:1rem;">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          Model not found. Run <code>python train.py</code> first.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <h2 class="section-title">How It Works</h2>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h4>Upload CT Scan</h4>
+      <p>Provide a lung CT scan image in any common format.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h4>Pre-Processing</h4>
+      <p>Resize → Noise Removal → CLAHE Contrast Enhancement → Normalisation.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h4>CNN Inference</h4>
+      <p>Deep CNN extracts features and classifies nodule characteristics.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <h4>Result & Report</h4>
+      <p>Instant prediction — Benign or Malignant — with risk level and clinical recommendation.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  &copy; 2026 &nbsp;|&nbsp; Real-Time Lung Cancer Detection Using CNN &nbsp;|&nbsp;
+   Bishal Kumar Satpathy &nbsp;|&nbsp; Rajendra University
+</footer>
+
+<script>
+  const input    = document.getElementById('file-input');
+  const dropZone = document.getElementById('drop-zone');
+  const fileName = document.getElementById('file-name');
+  const preview  = document.getElementById('preview-img');
+  const prevWrap = document.getElementById('preview-wrap');
+  const form     = document.getElementById('upload-form');
+  const spinner  = document.getElementById('spinner');
+  const btn      = document.getElementById('submit-btn');
+
+  // Drag events
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('over');
+    if (e.dataTransfer.files.length) {
+      input.files = e.dataTransfer.files;
+      showPreview(e.dataTransfer.files[0]);
+    }
+  });
+
+  input.addEventListener('change', () => {
+    if (input.files.length) showPreview(input.files[0]);
+  });
+
+  function showPreview(file) {
+    fileName.textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      preview.src = ev.target.result;
+      prevWrap.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  form.addEventListener('submit', () => {
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Analysing…';
+  });
+</script>
+</body>
+</html>

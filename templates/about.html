@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About — LungDetect AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0D1117;--surface:#161B22;--surface2:#21262D;--border:#30363D;--text:#E6EDF3;--muted:#8B949E;--accent:#00ACC1;--radius:12px}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+    nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+    .nav-brand{display:flex;align-items:center;gap:.75rem;font-size:1.1rem;font-weight:700;color:var(--text);text-decoration:none}
+    .nav-brand .icon{color:var(--accent);font-size:1.4rem}
+    .nav-links{display:flex;gap:2rem;list-style:none}
+    .nav-links a{color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500;transition:color .2s}
+    .nav-links a:hover{color:var(--text)}
+    .container{max-width:860px;margin:0 auto;padding:3rem 1.5rem 5rem}
+    h1{font-size:2rem;font-weight:700;margin-bottom:.5rem}
+    .subtitle{color:var(--muted);margin-bottom:2.5rem}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.8rem;margin-bottom:1.5rem}
+    .card h2{font-size:1.1rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:.6rem}
+    .card h2 i{color:var(--accent)}
+    .card p,.card li{font-size:.9rem;color:var(--muted);line-height:1.7}
+    .card ul{padding-left:1.2rem;margin-top:.5rem}
+    .card li{margin-bottom:.3rem}
+    .team-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    @media(max-width:500px){.team-grid{grid-template-columns:1fr}}
+    .team-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;text-align:center}
+    .team-card .avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#1565C0,var(--accent));display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto .8rem;color:#fff}
+    .team-card h3{font-size:.95rem;font-weight:700}
+    .team-card p{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+    .tech-tags{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.75rem}
+    .tag{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:.25rem .8rem;font-size:.78rem;color:var(--text)}
+    footer{border-top:1px solid var(--border);padding:1.5rem 2rem;text-align:center;color:var(--muted);font-size:.82rem}
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-brand"><i class="fa-solid fa-lungs icon"></i>LungDetect AI</a>
+  <ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/about">About</a></li></ul>
+</nav>
+<div class="container">
+  <h1>About This Project</h1>
+  <p class="subtitle"> Project — Rajendra University, Academic Year 2023–2026</p>
+
+  <div class="card">
+    <h2><i class="fa-solid fa-circle-info"></i> Project Overview</h2>
+    <p>Real-Time Lung Cancer Detection Using CNN is an AI-powered diagnostic support
+       system that analyses lung CT scan images to classify nodules as <strong>Benign</strong>
+       or <strong>Malignant</strong>. The system leverages deep Convolutional Neural Networks
+       to automate feature extraction and deliver rapid, non-invasive predictions —
+       providing clinicians with an accurate second opinion.</p>
+  </div>
+
+  <div class="card">
+    <h2><i class="fa-solid fa-bullseye"></i> Objectives</h2>
+    <ul>
+      <li>Develop a CNN model capable of classifying lung nodules from CT scans.</li>
+      <li>Achieve high accuracy (&gt;95%) through deep learning and data augmentation.</li>
+      <li>Implement real-time inference via a web interface accessible to medical staff.</li>
+      <li>Reduce radiologist workload and minimise human error in early-stage detection.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><i class="fa-solid fa-layer-group"></i> System Architecture</h2>
+    <ul>
+      <li><strong>Input:</strong> Raw CT scan image (PNG / JPG / TIFF)</li>
+      <li><strong>Pre-processing:</strong> Resize → Gaussian Noise Removal → CLAHE Contrast Enhancement → Normalisation</li>
+      <li><strong>CNN Model:</strong> 4-block Conv2D + BatchNorm + MaxPool + Dropout → Dense classification head</li>
+      <li><strong>Transfer Learning:</strong> Optional VGG16 / ResNet50 / MobileNetV2 backbone</li>
+      <li><strong>Output:</strong> Benign / Malignant with confidence, risk level, and recommendation</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><i class="fa-solid fa-screwdriver-wrench"></i> Technologies Used</h2>
+    <div class="tech-tags">
+      <span class="tag">Python 3.10+</span>
+      <span class="tag">TensorFlow 2.x</span>
+      <span class="tag">Keras</span>
+      <span class="tag">OpenCV</span>
+      <span class="tag">NumPy</span>
+      <span class="tag">Flask</span>
+      <span class="tag">Scikit-learn</span>
+      <span class="tag">Matplotlib</span>
+      <span class="tag">Seaborn</span>
+      <span class="tag">Google Colab</span>
+      <span class="tag">Kaggle CT Scan Dataset</span>
+      <span class="tag">HTML / CSS / JS</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><i class="fa-solid fa-user"></i> Team</h2>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="avatar"><i class="fa-solid fa-user"></i></div>
+        <h3>Bishal Kumar Satpathy</h3>
+        <p>Roll: R04523CSC001</p>
+        <p>Rajendra University</p>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>&copy; 2026 &nbsp;|&nbsp; Real-Time Lung Cancer Detection Using CNN &nbsp;|&nbsp; Rajendra University</footer>
+</body>
+</html>

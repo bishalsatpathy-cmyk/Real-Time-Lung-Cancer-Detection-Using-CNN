@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Detection Result — LungDetect AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+
+    :root {
+      --bg:      #0D1117;
+      --surface: #161B22;
+      --surface2:#21262D;
+      --border:  #30363D;
+      --text:    #E6EDF3;
+      --muted:   #8B949E;
+      --radius:  12px;
+    }
+
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+    nav {
+      background:var(--surface); border-bottom:1px solid var(--border);
+      padding:0 2rem; height:64px; display:flex; align-items:center;
+      justify-content:space-between; position:sticky; top:0; z-index:100;
+    }
+    .nav-brand { display:flex; align-items:center; gap:.75rem; font-size:1.1rem;
+      font-weight:700; color:var(--text); text-decoration:none; }
+    .nav-brand .icon { color:#00ACC1; font-size:1.4rem; }
+    .nav-links { display:flex; gap:2rem; list-style:none; }
+    .nav-links a { color:var(--muted); text-decoration:none; font-size:.9rem;
+      font-weight:500; transition:color .2s; }
+    .nav-links a:hover { color:var(--text); }
+
+    .container { max-width:900px; margin:0 auto; padding:2.5rem 1.5rem 5rem; }
+
+    .page-title {
+      font-size:1.6rem; font-weight:700; margin-bottom:2rem;
+      display:flex; align-items:center; gap:.75rem;
+    }
+
+    /* ── GRID ── */
+    .result-grid {
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:1.5rem;
+      margin-bottom:1.5rem;
+    }
+    @media(max-width:700px){ .result-grid { grid-template-columns:1fr; } }
+
+    .card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); overflow:hidden;
+    }
+    .card-header {
+      padding:1rem 1.4rem; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:.6rem;
+      font-size:.9rem; font-weight:600;
+    }
+    .card-header .icon { color:#00ACC1; }
+    .card-body { padding:1.5rem; }
+
+    /* CT image */
+    .ct-img { width:100%; border-radius:8px; display:block; }
+
+    /* verdict banner */
+    .verdict {
+      text-align:center; padding:1.4rem;
+      border-radius:var(--radius); margin-bottom:1.2rem;
+    }
+    .verdict .label {
+      font-size:1.8rem; font-weight:800; letter-spacing:.02em;
+    }
+    .verdict .sub { font-size:.85rem; margin-top:.3rem; opacity:.85; }
+
+    /* probability bars */
+    .prob-row { margin-bottom:1rem; }
+    .prob-label {
+      display:flex; justify-content:space-between;
+      font-size:.82rem; margin-bottom:.35rem;
+    }
+    .prob-label span:first-child { font-weight:600; }
+    .bar-bg {
+      height:10px; background:var(--surface2); border-radius:999px;
+      overflow:hidden;
+    }
+    .bar-fill {
+      height:100%; border-radius:999px;
+      transition: width 1s cubic-bezier(.22,1,.36,1);
+    }
+
+    /* risk badge */
+    .risk-badge {
+      display:inline-flex; align-items:center; gap:.5rem;
+      padding:.45rem 1rem; border-radius:999px;
+      font-size:.82rem; font-weight:700; letter-spacing:.04em;
+    }
+
+    /* info rows */
+    .info-row {
+      display:flex; justify-content:space-between; align-items:flex-start;
+      padding:.6rem 0; border-bottom:1px solid var(--border); font-size:.85rem;
+    }
+    .info-row:last-child { border-bottom:none; }
+    .info-row .lbl { color:var(--muted); }
+    .info-row .val { font-weight:600; text-align:right; }
+
+    /* recommendation */
+    .rec-box {
+      background:var(--surface2); border-radius:8px;
+      padding:1rem 1.2rem; font-size:.88rem; line-height:1.65;
+      color:var(--text); border-left:3px solid;
+      margin-top:1.2rem;
+    }
+    .rec-box .rec-title { font-weight:700; margin-bottom:.4rem; font-size:.82rem;
+      text-transform:uppercase; letter-spacing:.06em; }
+
+    /* actions */
+    .actions { display:flex; gap:1rem; flex-wrap:wrap; margin-top:1.5rem; }
+    .btn {
+      display:inline-flex; align-items:center; gap:.5rem;
+      padding:.7rem 1.4rem; border-radius:8px;
+      font-size:.9rem; font-weight:600; cursor:pointer;
+      text-decoration:none; transition:opacity .2s;
+    }
+    .btn:hover { opacity:.85; }
+    .btn-primary { background:linear-gradient(135deg,#1565C0,#00ACC1); color:#fff; border:none; }
+    .btn-outline  { background:transparent; border:1px solid var(--border); color:var(--text); }
+
+    /* disclaimer */
+    .disclaimer {
+      background:rgba(244,67,54,.08); border:1px solid rgba(244,67,54,.25);
+      border-radius:8px; padding:1rem 1.2rem;
+      font-size:.8rem; color:#f88; margin-top:1.5rem; line-height:1.6;
+    }
+
+    footer {
+      border-top:1px solid var(--border); padding:1.5rem 2rem;
+      text-align:center; color:var(--muted); font-size:.82rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-brand">
+    <i class="fa-solid fa-lungs icon"></i> LungDetect AI
+  </a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/about">About</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <h1 class="page-title">
+    <i class="fa-solid fa-file-medical" style="color:#00ACC1;"></i>
+    Detection Report
+  </h1>
+
+  {% if result.success %}
+  <div class="result-grid">
+
+    <!-- CT Image -->
+    <div class="card">
+      <div class="card-header">
+        <i class="fa-solid fa-x-ray icon"></i> CT Scan Image
+      </div>
+      <div class="card-body">
+        <img class="ct-img" src="{{ result.image_url }}" alt="CT Scan"/>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div>
+      <!-- Verdict -->
+      {% set is_mal = result.prediction == 'Malignant' %}
+      <div class="verdict"
+           style="background:{{ 'rgba(244,67,54,.12)' if is_mal else 'rgba(67,160,71,.12)' }};
+                  border:1px solid {{ '#F4433655' if is_mal else '#43A04755' }};
+                  color:{{ '#ef9a9a' if is_mal else '#a5d6a7' }};">
+        <div class="label">
+          <i class="fa-solid {{ 'fa-circle-exclamation' if is_mal else 'fa-circle-check' }}"></i>
+          {{ result.prediction }}
+        </div>
+        <div class="sub">Confidence: {{ result.confidence }}%</div>
+      </div>
+
+      <!-- Probability Bars -->
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="card-header">
+          <i class="fa-solid fa-chart-bar icon"></i> Probability Scores
+        </div>
+        <div class="card-body">
+          <div class="prob-row">
+            <div class="prob-label">
+              <span>Benign</span>
+              <span>{{ result.benign_prob }}%</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="bar-benign"
+                   style="width:0%; background:#43A047;"></div>
+            </div>
+          </div>
+          <div class="prob-row">
+            <div class="prob-label">
+              <span>Malignant</span>
+              <span>{{ result.malignant_prob }}%</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="bar-malignant"
+                   style="width:0%; background:#F44336;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk & Details -->
+      <div class="card">
+        <div class="card-header">
+          <i class="fa-solid fa-shield-halved icon"></i> Risk Assessment
+        </div>
+        <div class="card-body">
+          <div class="info-row">
+            <span class="lbl">Risk Level</span>
+            <span class="val">
+              <span class="risk-badge"
+                    style="background:{{ result.risk_color }}22;
+                           color:{{ result.risk_color }};
+                           border:1px solid {{ result.risk_color }}55;">
+                {{ result.risk_level }}
+              </span>
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="lbl">Analysed At</span>
+            <span class="val">{{ result.timestamp }}</span>
+          </div>
+          <div class="info-row">
+            <span class="lbl">Model Version</span>
+            <span class="val">{{ result.model_version }}</span>
+          </div>
+
+          <!-- Recommendation -->
+          <div class="rec-box" style="border-color:{{ result.risk_color }};">
+            <div class="rec-title" style="color:{{ result.risk_color }};">
+              <i class="fa-solid fa-stethoscope"></i>&nbsp; Clinical Recommendation
+            </div>
+            {{ result.recommendation }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <a href="/" class="btn btn-primary">
+      <i class="fa-solid fa-arrow-left"></i> Analyse Another Scan
+    </a>
+    <button class="btn btn-outline" onclick="window.print()">
+      <i class="fa-solid fa-print"></i> Print Report
+    </button>
+  </div>
+
+  <div class="disclaimer">
+    <strong><i class="fa-solid fa-triangle-exclamation"></i> Medical Disclaimer:</strong>
+    This tool is intended for educational and research purposes only.
+    It does not constitute medical advice and must not replace professional medical
+    diagnosis. Always consult a qualified radiologist or oncologist for clinical decisions.
+  </div>
+
+  {% else %}
+  <div class="card">
+    <div class="card-body" style="text-align:center; padding:3rem;">
+      <i class="fa-solid fa-circle-xmark" style="font-size:2.5rem;color:#F44336;"></i>
+      <p style="margin-top:1rem; color:var(--muted);">
+        {{ result.error }}
+      </p>
+      <a href="/" class="btn btn-primary" style="margin-top:1.5rem; display:inline-flex;">
+        <i class="fa-solid fa-arrow-left"></i> Go Back
+      </a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<footer>
+  &copy; 2026 &nbsp;|&nbsp; Real-Time Lung Cancer Detection Using CNN &nbsp;|&nbsp;
+  Ankita Meher &amp; Kabita Naik &nbsp;|&nbsp; Rajendra University
+</footer>
+
+<script>
+  // Animate probability bars after page load
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('bar-benign').style.width    = '{{ result.benign_prob }}%';
+      document.getElementById('bar-malignant').style.width = '{{ result.malignant_prob }}%';
+    }, 200);
+  });
+</script>
+</body>
+</html>

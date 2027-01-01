@@ -1,0 +1,9 @@
+{
+  "test_accuracy": 0.8252,
+  "test_precision": 0.8252,
+  "test_recall": 0.8252,
+  "test_auc": 0.8283,
+  "test_loss": 0.4752,
+  "model": "vgg16",
+  "epochs_trained": 25
+}
